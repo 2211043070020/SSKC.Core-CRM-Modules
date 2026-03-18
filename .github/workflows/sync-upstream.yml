@@ -1,0 +1,54 @@
+name: Sync from upstream (horilla-crm master)
+
+on:
+  schedule:
+    # Every 30 minutes
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Configure git
+        run: |
+          git config user.name "Horilla Bot"
+          git config user.email "bot@horilla.com"
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/horilla-opensource/horilla-crm.git || true
+          git fetch upstream master
+
+      - name: Check if upstream has new commits
+        id: check
+        run: |
+          LOCAL=$(git rev-parse HEAD)
+          UPSTREAM=$(git rev-parse upstream/master)
+          if [ "$LOCAL" = "$UPSTREAM" ]; then
+            echo "up_to_date=true" >> $GITHUB_OUTPUT
+            echo "Already up to date"
+          else
+            echo "up_to_date=false" >> $GITHUB_OUTPUT
+            echo "New commits found: $LOCAL -> $UPSTREAM"
+          fi
+
+      - name: Merge upstream changes
+        if: steps.check.outputs.up_to_date == 'false'
+        run: |
+          git merge upstream/master --no-edit -m "Sync upstream master $(date -u +%Y-%m-%dT%H:%M:%SZ)" || {
+            echo "Merge conflict detected — resolving by accepting upstream"
+            git checkout --theirs .
+            git add -A
+            git commit --no-edit -m "Sync upstream master (conflict resolved: accept upstream)"
+          }
+
+      - name: Push
+        if: steps.check.outputs.up_to_date == 'false'
+        run: git push origin main
