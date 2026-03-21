@@ -156,3 +156,6 @@ whoosh_index/
 
 .init_password
 .encryption_key
+
+# MCP config (contains API keys)
+.mcp.json

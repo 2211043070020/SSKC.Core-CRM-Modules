@@ -1,0 +1,18 @@
+{
+    "mcpServers": {
+        "horilla-crm": {
+            "type": "http",
+            "url": "http://13.202.101.41:8012/mcp",
+            "headers": {
+                "X-API-Key": "YOUR_API_KEY_HERE"
+            }
+        },
+        "horilla-hr": {
+            "type": "http",
+            "url": "http://13.202.101.41:8010/mcp",
+            "headers": {
+                "X-API-Key": "YOUR_API_KEY_HERE"
+            }
+        }
+    }
+}

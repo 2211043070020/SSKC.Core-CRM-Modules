@@ -1,0 +1,180 @@
+# Horilla CRM — Claude Code Configuration
+
+## Project
+Horilla CRM is an open-source Django CRM with modular architecture and real-time features.
+- Stack: Python 3.13, Django 6.0.3, DRF, PostgreSQL, Celery + Redis, Channels (WebSockets)
+- Frontend: HTMX + Tailwind CSS + Flowbite + ECharts + Select2 (AJAX) + Summernote
+- Background jobs: Celery for async tasks, APScheduler for in-process jobs
+- Branch: master (syncs from upstream horilla-opensource/horilla-crm)
+
+## MCP Servers (Use BEFORE reading code files)
+- CRM: http://13.202.101.41:8012/mcp — 24 tools, 2218 indexed chunks
+- HR: http://13.202.101.41:8010/mcp — 23 tools, 6073 indexed chunks
+- API Key: configured in .mcp.json
+- Key tools: search_codebase, get_model_schema, get_app_structure,
+  get_model_relationships, get_url_map, get_coding_conventions,
+  get_business_logic, get_signal_flow, get_template_hierarchy
+
+## Critical Rules
+1. ALWAYS extend `HorillaCoreModel` (`from horilla_core.models import HorillaCoreModel`) — provides
+   is_active, additional_info (JSONField), company (FK), created_at, created_by, updated_at, updated_by
+2. ALWAYS use `CompanyFilteredManager` as default manager
+   (`from horilla_core.models import CompanyFilteredManager`).
+   CRM also provides `all_objects = Manager()` for explicit unfiltered access.
+3. ALWAYS use `from horilla.db import models` (NOT `from django.db import models`)
+4. ALWAYS use CBV with `LoginRequiredMixin` — CRM uses class-based views exclusively
+5. Use `AppLauncher` (`from horilla.apps import AppLauncher`) for app configuration
+6. Templates MUST extend the appropriate base template
+7. Use `{% load i18n %}` and `{% trans %}` for all user-visible text
+8. Use HTMX (hx-get, hx-post, hx-target) for dynamic content
+9. Commit format: `[ADD/FIX/UPDT/REMOVE] SECTION: description`
+
+## Architecture Quick Reference
+
+### Models
+- Base class: `horilla_core.models.HorillaCoreModel`
+- Multi-tenancy: `horilla_core.models.CompanyFilteredManager` (default manager, auto-filters)
+- Unfiltered access: `all_objects = Manager()` (secondary manager for explicit cross-company queries)
+- Import models via: `from horilla.db import models`
+- Row-level access: Set `OWNER_FIELDS = ["field_name"]` on model for owner-based filtering
+- Currency fields: Use `MoneyField` from django-money. Set `CURRENCY_FIELDS = ["field_name"]` for auto-conversion on company currency change
+- Audit logging: `AuditlogHistoryField()` (included via HorillaCoreModel)
+- Color fields: `ColorField` from django-colorfield
+
+### Four-Layer Permission Model
+1. **Model level**: `view_X`, `add_X`, `change_X`, `delete_X` + `view_own_X`, `change_own_X`
+2. **Field level**: `FieldPermission` model — readonly, readwrite, hidden per user/role
+3. **Row level**: `OWNER_FIELDS` on model + `OwnerFiltersetMixin`
+4. **Role level**: `Role` hierarchy with `parent_role` self-FK, cascading permissions
+
+### Views (CBV-first architecture)
+```python
+from django.contrib.auth.mixins import LoginRequiredMixin
+from horilla_generics.views import (
+    HorillaView,           # Base page view
+    HorillaListView,       # List with filter, search, sort, export
+    HorillaDetailView,     # Detail page
+    HorillaDetailTabView,  # Tabbed detail
+    HorillaSingleFormView, # Single form
+    HorillaMultiFormView,  # Multi-step wizard
+    HorillaNavView,        # Navigation bar
+    HorillaCardView,       # Card layout
+    HorillaChartView,      # Chart view (ECharts)
+    HorillaKanbanView,     # Kanban board
+    HorillaGroupByView,    # Group by view
+    HorillaSplitView,      # Split pane view
+    HorillaTimelineView,   # Timeline view
+)
+```
+
+### Decorators
+```python
+from horilla.utils.decorators import htmx_required, permission_required
+# Also: @permission_required_or_denied(perms, template_name="403.html")
+# Also: @db_initialization(model=Model) for init views
+```
+
+### Forms
+- `HorillaMultiStepForm`: `step_fields = {1: [...], 2: [...], 3: [...]}` with cross-step persistence
+- `HorillaModelForm`: single-step with condition fields, FK/M2M validation
+- `HorillaFormMixin`: field permission enforcement, Select2 widget config
+- Select2 with AJAX pagination: `/generics/{app}/{model}/select2/?q=search&page=1`
+
+### URL Pattern
+```python
+# In module/urls.py
+from horilla.urls import path
+
+app_name = "module_name"
+urlpatterns = [
+    path("module-view/", views.ModuleView.as_view(), name="module_view"),
+    path("module-list/", views.ModuleListView.as_view(), name="module_list"),
+    path("module-detail/<int:pk>/", views.ModuleDetailView.as_view(), name="module_detail"),
+]
+```
+
+### App Configuration
+```python
+# module/apps.py
+from horilla.apps import AppLauncher
+
+class ModuleConfig(AppLauncher):
+    default = True
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "module_name"
+    verbose_name = _("Module Name")
+    auto_import_modules = ["menu", "signals", "registration"]
+    url_prefix = "module/"
+    url_module = "module_name.urls"
+```
+
+### Menu Registration
+```python
+# module/menu.py
+from horilla.menu import floating_menu, main_section_menu, settings_menu
+
+@floating_menu.register
+class ModuleFloating:
+    title = "Module"
+    url = reverse_lazy("module:create")
+    icon = "/assets/icons/module.svg"
+```
+
+### Feature Registration
+```python
+# module/registration.py
+from horilla.registry.feature import register_model_for_feature
+
+register_model_for_feature(
+    app_label="module_name",
+    model_name="MyModel",
+    all=True  # Enables import, export, global search, etc.
+)
+```
+
+### Signals
+- Standard: `@receiver(pre_save/post_save/post_delete, sender=Model)`
+- Custom CRM signals: `company_currency_changed`, `company_created`, `lead_stage_created`, `opp_stage_created`
+- Lead scoring: 3 handlers recalculate on ScoringRule/Criterion/Condition changes
+- Campaign metrics: 4 handlers update stats on member/opportunity/lead changes
+
+### Automation
+- `HorillaAutomation`: trigger on create/update/delete of any model (via ContentType)
+- `AutomationCondition`: field + operator + value with AND/OR logic
+- Delivery: email (HorillaMailManager), notification (Channels), or both
+- Scheduled automations with Celery beat schedule
+- `USE_ASYNC_AUTOMATIONS` setting for async execution
+
+## Key Differences from Horilla HR
+| Aspect | HR | CRM |
+|--------|-----|-----|
+| Django version | 5.2 | 6.0.3 |
+| Base model | `HorillaModel` | `HorillaCoreModel` |
+| Company manager | `HorillaCompanyManager` | `CompanyFilteredManager` |
+| Unfiltered access | `objects.entire()` | `all_objects` manager |
+| Model imports | `from django.db import models` | `from horilla.db import models` |
+| View pattern | FBV + decorators (primary) | CBV with mixins (primary) |
+| App config | Standard Django AppConfig | `AppLauncher` with auto-import |
+| Menu system | `sidebar.py` | `menu.py` with `@floating_menu.register` |
+| Feature registration | Manual URL includes | `registration.py` with `register_model_for_feature` |
+| Charts | ApexCharts | ECharts |
+| Real-time | Not used | Channels + WebSockets |
+| Permissions | 2-layer (model + row) | 4-layer (model + field + row + role) |
+
+## Core CRM Apps
+- `horilla_core` — Base models, managers, utilities
+- `horilla_generics` — CBV framework, filter panel, card/kanban/timeline views
+- `horilla_crm.leads` — Lead management, scoring, pipeline
+- `horilla_crm.opportunities` — Opportunity tracking, stages
+- `horilla_crm.contacts` — Contact management
+- `horilla_crm.accounts` — Account/company management
+- `horilla_crm.campaigns` — Campaign management
+- `horilla_crm.forecast` — Forecasting with ECharts
+- `horilla_dashboard` — Dashboard framework with KPIs and charts
+- `horilla_reports` — Report builder
+- `horilla_mail` — Email integration
+- `horilla_automations` — Workflow automations with scheduled tasks
+- `horilla_activity` — Activity tracking
+- `horilla_calendar` — Calendar integration
+- `horilla_theme` — Theme management with dynamic Tailwind config
+- `horilla_notifications` — Real-time notifications via Channels
