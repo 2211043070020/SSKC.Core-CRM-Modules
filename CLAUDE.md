@@ -145,6 +145,20 @@ register_model_for_feature(
 - Scheduled automations with Celery beat schedule
 - `USE_ASYNC_AUTOMATIONS` setting for async execution
 
+## New CRM App Checklist (MUST have all these files)
+Every new CRM app MUST include:
+- `models.py` — extending `HorillaCoreModel`, with `OWNER_FIELDS` if there's an assigned user FK, `CURRENCY_FIELDS` if there's a `MoneyField`
+- `views.py` — CBVs from `horilla_generics` with `LoginRequiredMixin`
+- `forms.py` — `HorillaModelForm` or `HorillaMultiStepForm` (NOT bare `ModelForm`)
+- `urls.py` — with `app_name` for namespacing
+- `apps.py` — `AppLauncher` (NOT plain `AppConfig`) with `auto_import_modules`
+- `menu.py` — `@floating_menu.register` + `@main_section_menu.register`
+- `registration.py` — `register_model_for_feature()` — WITHOUT THIS, THE MODEL HAS NO PERMISSIONS
+- `signals.py` — auto-imported by AppLauncher
+- `api/` — `views.py` (ModelViewSet), `serializers.py`, `urls.py` (Router)
+
+::: CRITICAL: Missing `registration.py` means the model has NO permissions in the 4-layer system.
+
 ## Key Differences from Horilla HR
 | Aspect | HR | CRM |
 |--------|-----|-----|
