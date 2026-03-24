@@ -17,10 +17,12 @@ Horilla CRM is an open-source Django CRM with modular architecture and real-time
 
 ## Critical Rules
 1. ALWAYS extend `HorillaCoreModel` (`from horilla_core.models import HorillaCoreModel`) — provides
-   is_active, additional_info (JSONField), company (FK), created_at, created_by, updated_at, updated_by
+   is_active, additional_info (JSONField), company (FK), created_at, created_by, updated_at, updated_by.
+   **EXCEPTION: Company extends models.Model directly** (it IS the root entity, has its own created_at/by).
 2. ALWAYS use `CompanyFilteredManager` as default manager
    (`from horilla_core.models import CompanyFilteredManager`).
    CRM also provides `all_objects = Manager()` for explicit unfiltered access.
+   Use `EncryptedCharField` (not plain CharField) for storing passwords/secrets.
 3. ALWAYS use `from horilla.db import models` (NOT `from django.db import models`)
 4. ALWAYS use CBV with `LoginRequiredMixin` — CRM uses class-based views exclusively
 5. Use `AppLauncher` (`from horilla.apps import AppLauncher`) for app configuration
@@ -138,12 +140,15 @@ register_model_for_feature(
 - Lead scoring: 3 handlers recalculate on ScoringRule/Criterion/Condition changes
 - Campaign metrics: 4 handlers update stats on member/opportunity/lead changes
 
-### Automation
-- `HorillaAutomation`: trigger on create/update/delete of any model (via ContentType)
-- `AutomationCondition`: field + operator + value with AND/OR logic
+### Automation (5 trigger types — more than HR's 3)
+- `HorillaAutomation`: trigger on any model (via ContentType FK, not string path like HR)
+- 5 triggers: `on_create`, `on_update`, `on_create_or_update`, `on_delete`, `scheduled` (time-based)
+- `AutomationCondition`: field + operator + value with AND/OR logic + order
+- `AutomationRunLog`: tracks execution for dedup on scheduled automations
 - Delivery: email (HorillaMailManager), notification (Channels), or both
-- Scheduled automations with Celery beat schedule
-- `USE_ASYNC_AUTOMATIONS` setting for async execution
+- Uses ContentType-based universal signals (post_save/pre_delete on ALL models)
+- `USE_ASYNC_AUTOMATIONS` setting for Celery async execution
+- Currency cascade: `company_currency_changed` signal triggers bulk_update across Lead, Opportunity, Campaign, Forecast
 
 ## New CRM App Checklist (MUST have all these files)
 Every new CRM app MUST include:
