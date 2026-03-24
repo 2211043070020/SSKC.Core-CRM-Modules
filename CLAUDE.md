@@ -134,11 +134,18 @@ register_model_for_feature(
 )
 ```
 
-### Signals
+### Signals (6 custom signals)
 - Standard: `@receiver(pre_save/post_save/post_delete, sender=Model)`
-- Custom CRM signals: `company_currency_changed`, `company_created`, `lead_stage_created`, `opp_stage_created`
+- Custom CRM signals (6 total):
+  - `company_currency_changed` — triggers bulk_update across Lead, Opportunity, Campaign, Forecast
+  - `company_created` — initializes fiscal year, default currency
+  - `pre_logout_signal` — fires before user logout
+  - `pre_login_render_signal` — fires before login page render
+  - `lead_stage_created` — triggers opportunity stage initialization
+  - `opp_stage_created` — triggers opportunity pipeline setup
 - Lead scoring: 3 handlers recalculate on ScoringRule/Criterion/Condition changes
-- Campaign metrics: 4 handlers update stats on member/opportunity/lead changes
+- Campaign metrics: 6 handlers update stats on member/opportunity/lead changes
+- KNOWN BUG: `HorillaUser.save()` line 292: `self.password = self.set_password(contact_number)` — set_password() returns None, overwrites the hash. Fix: remove `self.password =` assignment.
 
 ### Automation (5 trigger types — more than HR's 3)
 - `HorillaAutomation`: trigger on any model (via ContentType FK, not string path like HR)
