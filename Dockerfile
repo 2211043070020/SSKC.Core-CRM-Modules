@@ -31,6 +31,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # Install only runtime dependencies
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
         libpq5 \
         libjpeg62-turbo \
