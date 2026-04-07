@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/nikhilravi/Documents/Horilla-AI/Horilla-CRM-AI/.claude/hooks/guard-cross-repo-imports.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 /Users/nikhilravi/Documents/Horilla-AI/Horilla-CRM-AI/.claude/hooks/remind-url-names.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 /Users/nikhilravi/Documents/Horilla-AI/Horilla-CRM-AI/.claude/hooks/remind-migration.py"
+          }
+        ]
+      }
+    ]
+  }
+}
