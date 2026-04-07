@@ -13,7 +13,42 @@ Horilla CRM is an open-source Django CRM with modular architecture and real-time
 - API Key: configured in .mcp.json
 - Key tools: search_codebase, get_model_schema, get_app_structure,
   get_model_relationships, get_url_map, get_coding_conventions,
-  get_business_logic, get_signal_flow, get_template_hierarchy
+  get_business_logic, get_signal_flow, get_template_hierarchy,
+  get_pipeline_flow, get_view_permissions, get_api_endpoints
+
+## MCP-First Rule
+ALWAYS call MCP tools before writing any code. Never guess model fields, view patterns,
+or import paths. If in doubt, call `search_codebase` first.
+
+**MCP Tool Order:**
+1. `get_model_schema` — before touching any model
+2. `get_url_name` — before any `reverse()` (CRM uses `app_name` namespace: `reverse("leads:lead_list")`)
+3. `search_codebase` — for any pattern you're unsure about
+4. `get_code_example` — for view/form/template boilerplate
+5. `get_pipeline_flow` — before touching lead/opportunity stages or scoring
+
+## Two-Codebase Rule
+This is the CRM repo (Horilla-CRM-AI). If the user mentions "HR", switch to
+`/Users/nikhilravi/Documents/Horilla-AI/Horilla-HR-AI`.
+Never mix CRM and HR patterns:
+- CRM base model: `HorillaCoreModel` — NEVER `HorillaModel`
+- CRM ORM: `from horilla.db import models` — NEVER `from django.db import models`
+- CRM app config: `AppLauncher` — NEVER plain `AppConfig`
+
+## Commands
+- /horilla-check — Django checks + CRM-specific linting
+- /horilla-review — Code review against CRM conventions
+- /horilla-new-module — Scaffold a complete new CRM module
+- /horilla-migrate — Safe migration creation and validation
+
+## Skills
+- /debug-crm-issue — Debug any bug or error (runs MCP search before proposing fix)
+- /update-mcp-knowledge — End-of-session MCP knowledge base audit and update
+- /horilla-crm-filters — Create HorillaFilterSet + OwnerFiltersetMixin filters
+- /horilla-crm-api — Create ModelViewSet + Serializer + Router endpoint
+- /horilla-crm-views — Configure HorillaListView/KanbanView/CardView/DetailView
+- /horilla-crm-tests — Write CRMTestCase suites with multi-tenant isolation
+- /horilla-crm-pipeline — Lead/opportunity stage management and scoring patterns
 
 ## Critical Rules
 1. ALWAYS extend `HorillaCoreModel` (`from horilla_core.models import HorillaCoreModel`) — provides
