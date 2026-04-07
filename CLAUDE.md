@@ -41,6 +41,14 @@ Never mix CRM and HR patterns:
 - /horilla-new-module — Scaffold a complete new CRM module
 - /horilla-migrate — Safe migration creation and validation
 
+## Jira Integration
+Projects: HR (Horilla HR), CRM (Horilla CRM), MCP (infrastructure)
+- Jira MCP server configured in .mcp.json — tools available: jira_create_issue,
+  jira_get_issue, jira_search, jira_add_comment, jira_transition_issue, jira_update_issue
+- Use /horilla-jira skill for the full create → debug → close workflow
+- Always include affected file paths + MCP context in issue descriptions
+- Log debug progress as comments while working — teammates read it to pick up issues
+
 ## Skills
 - /debug-crm-issue — Debug any bug or error (runs MCP search before proposing fix)
 - /update-mcp-knowledge — End-of-session MCP knowledge base audit and update
@@ -49,6 +57,7 @@ Never mix CRM and HR patterns:
 - /horilla-crm-views — Configure HorillaListView/KanbanView/CardView/DetailView
 - /horilla-crm-tests — Write CRMTestCase suites with multi-tenant isolation
 - /horilla-crm-pipeline — Lead/opportunity stage management and scoring patterns
+- /horilla-jira — Create/update/track Jira issues (bugs, tasks, debug progress)
 
 ## Critical Rules
 1. ALWAYS extend `HorillaCoreModel` (`from horilla_core.models import HorillaCoreModel`) — provides
