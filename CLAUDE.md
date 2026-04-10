@@ -58,6 +58,15 @@ Projects: HR (Horilla HR), CRM (Horilla CRM), MCP (infrastructure)
 - /horilla-crm-tests — Write CRMTestCase suites with multi-tenant isolation
 - /horilla-crm-pipeline — Lead/opportunity stage management and scoring patterns
 - /horilla-jira — Create/update/track Jira issues (bugs, tasks, debug progress)
+- /horilla-fix-issue — Pick up a sprint issue (#NNN), understand via MCP, fix, and update Jira
+
+### MCP Server Operations
+- /mcp-server-status — Health check both MCP servers (health, chunks, containers, circuit breaker)
+- /mcp-reindex — Trigger reindex after Horilla code changes or knowledge base updates
+- /mcp-eval — Run accuracy eval suite and report grade vs baseline (HR: B+ 80.8%, CRM: A 88.9%)
+- /mcp-query-test — Test a specific query against HR/CRM server and inspect retrieved chunks
+- /mcp-add-bug — Document a new bug fix in common-bugs-solutions.md while context is fresh
+- /mcp-golden-set — Add a regression test case to eval/golden_set.json
 
 ## Critical Rules
 1. ALWAYS extend `HorillaCoreModel` (`from horilla_core.models import HorillaCoreModel`) — provides
