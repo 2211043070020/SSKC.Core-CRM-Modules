@@ -103,8 +103,14 @@ class HomePageView(LoginRequiredMixin, View):
 
     def get(self, request, *args, **kwargs):
         """
-        Redirect to default home page
+        Redirect to default home page.
+        SaaS onboarding: redirect superadmins to the setup wizard
+        if no Company exists yet (first login after provisioning).
         """
+        from horilla_core.onboarding_wizard import needs_crm_onboarding
+
+        if needs_crm_onboarding(request.user):
+            return redirect("horilla_core:crm-onboarding-company")
 
         return redirect(settings.DEFAULT_HOME_REDIRECT)
 

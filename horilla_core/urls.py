@@ -4,7 +4,7 @@ URL configuration for Horilla Core app.
 
 # First-party / Horilla core imports
 from horilla.urls import include, path, re_path
-from horilla_core import views
+from horilla_core import onboarding_wizard, views
 
 app_name = "horilla_core"
 urlpatterns = [
@@ -12,6 +12,12 @@ urlpatterns = [
     re_path(r"^media/(?P<path>.*)$", views.protected_media, name="protected_media"),
     path("api/", include("horilla_core.api.urls")),
     path("", views.HomePageView.as_view(), name="home_view"),
+    # SaaS Onboarding Wizard
+    path("onboarding/wizard/", onboarding_wizard.wizard_company, name="crm-onboarding-company"),
+    path("onboarding/wizard/lead-pipeline/", onboarding_wizard.wizard_lead_pipeline, name="crm-onboarding-lead-pipeline"),
+    path("onboarding/wizard/opportunity-pipeline/", onboarding_wizard.wizard_opportunity_pipeline, name="crm-onboarding-opportunity-pipeline"),
+    path("onboarding/wizard/mail/", onboarding_wizard.wizard_mail, name="crm-onboarding-mail"),
+    path("onboarding/wizard/complete/", onboarding_wizard.wizard_complete, name="crm-onboarding-complete"),
     path("login/", views.LoginUserView.as_view(), name="login"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
     path("active-tab/", views.SaveActiveTabView.as_view(), name="active_tab"),
