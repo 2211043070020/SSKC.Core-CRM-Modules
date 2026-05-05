@@ -1,7 +1,5 @@
 {% extends "settings/settings.html" %}
-{% load static %}
-{% load i18n %}
-{% load horilla_tags %}
+{% load static i18n horilla_tags %}
 
 {% block settings %}
     {% has_perm "horilla_duplicates.view_matchingrule" as can_view_matching_rules %}
@@ -21,6 +19,6 @@
             <div id="mainSession" hx-get="{{ list_url }}?{{request.GET.urlencode}}" hx-trigger="load"></div>
         </div>
     {% else %}
-        {% include "error/403.html" %}
+        {% include "403.html" %}
     {% endif %}
 {% endblock %}

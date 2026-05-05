@@ -26,6 +26,7 @@ from horilla.utils.decorators import (
 )
 from horilla.utils.translation import gettext_lazy as _
 from horilla_activity.views import HorillaActivitySectionView
+from horilla_cadences.views import CadenceRecordTabView
 from horilla_core.utils import is_owner
 from horilla_crm.accounts.filters import AccountFilter
 from horilla_crm.accounts.models import Account, PartnerAccountRelationship
@@ -48,7 +49,6 @@ from horilla_generics.views import (
 )
 from horilla_generics.views.card import HorillaCardView
 from horilla_generics.views.timeline import HorillaTimelineView
-from horilla_utils.middlewares import _thread_local
 
 logger = logging.getLogger(__name__)
 
@@ -239,7 +239,6 @@ class AccountListView(LoginRequiredMixin, HorillaListView):
     ]
 
 
-@method_decorator(htmx_required, name="dispatch")
 @method_decorator(
     permission_required_or_denied(
         ["accounts.view_account", "accounts.view_own_account"]
@@ -367,7 +366,7 @@ class AccountsKanbanView(LoginRequiredMixin, HorillaKanbanView):
         """Return the 'New Account' button if the user has add permission."""
         if self.request.user.has_perm("accounts.add_account"):
             return {
-                "url": f"""{ reverse_lazy('accounts:account_create')}?new=true""",
+                "url": f"""{ reverse_lazy('accounts:account_create_form_view')}?new=true""",
                 "attrs": 'id="account-create"',
             }
         return None
@@ -516,15 +515,14 @@ class AccountDetailViewTabs(LoginRequiredMixin, HorillaDetailTabView):
     Tab Views for account detail view
     """
 
-    def __init__(self, **kwargs):
-        request = getattr(_thread_local, "request", None)
-        self.request = request
+    def _prepare_detail_tabs(self):
         self.object_id = self.request.GET.get("object_id")
-        super().__init__(**kwargs)
+        super()._prepare_detail_tabs()
 
     urls = {
         "details": "accounts:account_details_tab_view",
         "activity": "accounts:account_activity_tab_view",
+        "cadences": "accounts:account_cadences_tab",
         "related_lists": "accounts:account_related_list_tab_view",
         "notes_attachments": "accounts:account_notes_attachements",
         "history": "accounts:account_history_tab_view",
@@ -561,6 +559,19 @@ class AccountActivityTab(LoginRequiredMixin, HorillaActivitySectionView):
     """
 
     model = Account
+
+
+@method_decorator(
+    permission_required_or_denied(
+        ["accounts.view_account", "accounts.view_own_account"]
+    ),
+    name="dispatch",
+)
+class AccountCadenceTab(CadenceRecordTabView):
+    """Cadence tab view for account detail."""
+
+    app_label = "accounts"
+    model_name = "Account"
 
 
 @method_decorator(

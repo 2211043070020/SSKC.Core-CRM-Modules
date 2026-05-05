@@ -31,6 +31,10 @@ from horilla_generics.views import (
 )
 
 
+@method_decorator(
+    permission_required_or_denied("horilla_core.view_customerrole"),
+    name="dispatch",
+)
 class CustomerRoleView(LoginRequiredMixin, HorillaView):
     """
     Template view for customer role page
@@ -113,6 +117,7 @@ class CustomerRoleListView(LoginRequiredMixin, HorillaListView):
     search_url = reverse_lazy("horilla_core:customer_role_list_view")
     main_url = reverse_lazy("horilla_core:customer_role_view")
     table_width = False
+    table_height_as_class = "h-[calc(_100vh_-_260px_)]"
     bulk_select_option = False
     header_attrs = [
         {"description": {"style": "width: 300px;"}},

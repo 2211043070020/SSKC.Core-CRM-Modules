@@ -55,6 +55,7 @@ class HorillaNavView(TemplateView):
     enable_actions = False
     search_push_url = True
     enable_quick_filters = False  # Set to True in child classes to enable
+    main_session_id: str = "mainSession"  # Override to avoid ID conflicts inside modals
 
     def get_navbar_indication_attrs(self):
         """Return additional attributes for navbar indication when enabled."""
@@ -110,6 +111,7 @@ class HorillaNavView(TemplateView):
             self, "default_layout", "list"
         )
         context["nav_title"] = self.nav_title
+        context["main_session_id"] = getattr(self, "main_session_id", "mainSession")
         context["search_url"] = self.search_url or self.request.path
         context["search_push_url"] = "true" if self.search_push_url else "false"
         context["main_url"] = self.main_url or self.request.path
@@ -184,6 +186,7 @@ class HorillaNavView(TemplateView):
         context["gap_enabled"] = self.gap_enabled
         context["enable_actions"] = self.enable_actions
         context["navbar_indication_attrs"] = self.get_navbar_indication_attrs()
+        context["save_to_list_option"] = getattr(self, "save_to_list_option", True)
         # Saved filter lists: user's own + public ones for this model (by position)
         context["available_saved_filter_lists"] = list(
             SavedFilterList.all_objects.filter(model_name=self.model_name)

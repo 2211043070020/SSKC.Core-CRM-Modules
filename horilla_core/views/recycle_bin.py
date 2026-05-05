@@ -27,6 +27,10 @@ from horilla_core.utils import delete_recycle_bin_records, restore_recycle_bin_r
 from horilla_generics.views import HorillaListView, HorillaNavView, HorillaView
 
 
+@method_decorator(
+    permission_required_or_denied("horilla_core.view_recyclebin"),
+    name="dispatch",
+)
 class RecycleBinView(LoginRequiredMixin, HorillaView):
     """
     TemplateView for recycle bin page.
@@ -75,7 +79,8 @@ class RecycleBinListView(LoginRequiredMixin, HorillaListView):
     table_width = False
     bulk_delete_enabled = False
     bulk_export_option = False
-    table_height_as_class = "h-[500px]"
+    list_column_visibility = False
+    table_height_as_class = "h-[calc(_100vh_-_330px_)]"
 
     custom_bulk_actions = [
         {
@@ -313,7 +318,7 @@ class BulkRestoreRecycleView(LoginRequiredMixin, View):
         if failed_records:
             messages.warning(
                 request,
-                f"Failed to restore {len(failed_records)} item(s): {', '.join(failed_records)}",
+                f"Failed to restore {len(failed_records)} item(s).",
             )
         response = HttpResponse(
             "<script>htmx.trigger('#reloadButton','click');$('#unselect-all-btn-RecycleBinlist').click();closeModal();</script>",

@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 
 # Third-party imports (Django)
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Avg, Max, Min
 from django.utils.functional import cached_property  # type: ignore
 
 from horilla.http import RedirectResponse
@@ -19,6 +20,7 @@ from horilla.utils.decorators import (
 )
 from horilla.utils.translation import gettext_lazy as _
 from horilla_activity.views import HorillaActivitySectionView
+from horilla_cadences.views import CadenceRecordTabView
 from horilla_core.utils import is_owner
 from horilla_crm.leads.filters import LeadFilter
 from horilla_crm.leads.models import Lead, LeadStatus
@@ -40,7 +42,6 @@ from horilla_generics.views import (
     HorillaView,
 )
 from horilla_generics.views.timeline import HorillaTimelineView
-from horilla_utils.middlewares import _thread_local
 
 
 class LeadView(LoginRequiredMixin, HorillaView):
@@ -436,7 +437,6 @@ class LeadKanbanView(LoginRequiredMixin, HorillaKanbanView):
         return queryset
 
 
-@method_decorator(htmx_required, name="dispatch")
 @method_decorator(
     permission_required_or_denied(["leads.view_lead", "leads.view_own_lead"]),
     name="dispatch",
@@ -565,7 +565,6 @@ class LeadChartView(LoginRequiredMixin, HorillaChartView):
         # Decide aggregation: metric(value_field) or Count("pk")
         agg_field_name = "_value"
         if value_field:
-            from django.db.models import Avg, Max, Min, Sum
 
             metric = (value_metric or "sum").lower()
             agg_map = {
@@ -637,7 +636,6 @@ class LeadChartView(LoginRequiredMixin, HorillaChartView):
         # Decide aggregation: metric(value_field) or Count("pk")
         agg_field_name = "_value"
         if value_field:
-            from django.db.models import Avg, Max, Min, Sum
 
             metric = (value_metric or "sum").lower()
             agg_map = {
@@ -890,9 +888,7 @@ class LeadsNotesAndAttachments(LoginRequiredMixin, HorillaNotesAttachementSectio
 class LeadsDetailViewTabView(LoginRequiredMixin, HorillaDetailTabView):
     """Lead Detail Tab View"""
 
-    def __init__(self, **kwargs):
-        request = getattr(_thread_local, "request", None)
-        self.request = request
+    def _prepare_detail_tabs(self):
         self.object_id = self.request.GET.get("object_id")
         if self.object_id:
             obj = Lead.objects.get(pk=self.object_id)
@@ -906,11 +902,12 @@ class LeadsDetailViewTabView(LoginRequiredMixin, HorillaDetailTabView):
                 self.urls = {
                     "details": "leads:leads_details_tab",
                     "activity": "leads:lead_activity_detail_view",
+                    "cadences": "leads:lead_cadences_tab",
                     "related_lists": "leads:lead_related_lists",
                     "notes_attachments": "leads:leads_notes_attachments",
                     "history": "leads:leads_history_tab_view",
                 }
-        super().__init__(**kwargs)
+        super()._prepare_detail_tabs()
 
 
 @method_decorator(
@@ -923,6 +920,17 @@ class LeadsActivityTabView(LoginRequiredMixin, HorillaActivitySectionView):
     """
 
     model = Lead
+
+
+@method_decorator(
+    permission_required_or_denied(["leads.view_lead", "leads.view_own_lead"]),
+    name="dispatch",
+)
+class LeadCadenceTabView(CadenceRecordTabView):
+    """Cadence tab view for lead detail."""
+
+    app_label = "leads"
+    model_name = "Lead"
 
 
 @method_decorator(

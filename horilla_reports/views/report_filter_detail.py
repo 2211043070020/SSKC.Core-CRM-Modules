@@ -338,6 +338,7 @@ class ReportDetailFilteredView(LoginRequiredMixin, View):
         )
         list_view.request = request
         list_view.table_width = False
+        list_view.table_auto = True
         list_view.bulk_select_option = False
         list_view.paginate_by = 10
         list_view.list_column_visibility = False
@@ -350,7 +351,8 @@ class ReportDetailFilteredView(LoginRequiredMixin, View):
             queryset = list_view._apply_sorting(queryset, sort_field, sort_direction)
         else:
             queryset = queryset.order_by("-id")
-        list_view.queryset = queryset  # Set object_list to avoid AttributeError
+        list_view.queryset = queryset
+        list_view.object_list = queryset
         context = list_view.get_context_data(object_list=queryset)
 
         # Add no_record_msg if queryset is empty

@@ -40,10 +40,6 @@ from horilla_processes.reviews.models import (
 )
 
 
-@method_decorator(
-    permission_required_or_denied(["reviews.view_reviewprocess"]),
-    name="dispatch",
-)
 class ReviewProcessView(LoginRequiredMixin, HorillaView):
     """Settings page container for Review Processes."""
 
@@ -53,10 +49,14 @@ class ReviewProcessView(LoginRequiredMixin, HorillaView):
 
 
 @method_decorator(htmx_required, name="dispatch")
+@method_decorator(
+    permission_required_or_denied(["reviews.view_reviewprocess"]),
+    name="dispatch",
+)
 class ReviewProcessNavbar(LoginRequiredMixin, HorillaNavView):
     """Navbar for Review Process list (with New button)."""
 
-    nav_title = _("Review Processes")
+    nav_title = ReviewProcess._meta.verbose_name_plural
     search_url = reverse_lazy("reviews:reviews_list_view")
     main_url = reverse_lazy("reviews:reviews_view")
     filterset_class = ReviewProcessFilter
@@ -74,9 +74,8 @@ class ReviewProcessNavbar(LoginRequiredMixin, HorillaNavView):
         """Add new review process button, shown if user has add permission."""
         if self.request.user.has_perm("reviews.add_reviewprocess"):
             return {
-                "url": reverse_lazy("reviews:reviews_create_view"),
-                "attrs": {"id": "review-process-create"},
-                "title": _("New"),
+                "url": f"{reverse_lazy('reviews:reviews_create_view')}?new=true",
+                "attrs": 'id="review-process-create"',
             }
         return None
 
@@ -116,11 +115,17 @@ class ReviewProcessDetailNavbar(LoginRequiredMixin, HorillaNavView):
         if not self.request.user.has_perm("reviews.change_reviewprocess"):
             return None
         pk = self.request.GET.get("pk")
+        if not pk:
+            return None
+        try:
+            process_pk = int(pk)
+        except (TypeError, ValueError):
+            return None
 
         return {
             "url": reverse(
                 "reviews:review_rule_create_view",
-                kwargs={"process_pk": int(pk)},
+                kwargs={"process_pk": process_pk},
             ),
             "title": _("Add Rule"),
             "attrs": {"id": "review-process-add"},
@@ -133,11 +138,17 @@ class ReviewProcessDetailNavbar(LoginRequiredMixin, HorillaNavView):
         if not self.request.user.has_perm("reviews.change_reviewprocess"):
             return None
         pk = self.request.GET.get("pk")
+        if not pk:
+            return None
+        try:
+            process_pk = int(pk)
+        except (TypeError, ValueError):
+            return None
 
         return {
             "url": reverse(
                 "reviews:reviews_update_view",
-                kwargs={"pk": int(pk)},
+                kwargs={"pk": process_pk},
             ),
             "title": _("Edit Process"),
             "attrs": {"id": "review-process-edit"},
@@ -175,7 +186,7 @@ class ReviewProcessListView(LoginRequiredMixin, HorillaListView):
     bulk_select_option = False
     table_width = False
     enable_sorting = False
-    table_height_as_class = "h-[500px]"
+    table_height_as_class = "h-[calc(_100vh_-_260px_)]"
 
     columns = ["title", "model", "is_active"]
 
@@ -192,8 +203,8 @@ class ReviewProcessListView(LoginRequiredMixin, HorillaListView):
             "hx-swap": "outerHTML",
             "hx-push-url": "true",
             "hx-select": "#mainContent",
-            "permission": "reviews.view_reviews",
-            "own_permission": "reviews.view_own_reviews",
+            "permission": "reviews.view_reviewprocess",
+            "own_permission": "reviews.view_own_reviewprocess",
             "owner_field": "owner",
         }
         return [
@@ -243,7 +254,12 @@ class ReviewProcessListView(LoginRequiredMixin, HorillaListView):
 
 @method_decorator(htmx_required, name="dispatch")
 @method_decorator(
-    permission_required_or_denied("reviews.add_reviewprocess"),
+    permission_required_or_denied(
+        [
+            "reviews.add_reviewprocess",
+            "reviews.change_reviewprocess",
+        ]
+    ),
     name="dispatch",
 )
 class ReviewProcessFormView(LoginRequiredMixin, HorillaSingleFormView):
@@ -251,6 +267,7 @@ class ReviewProcessFormView(LoginRequiredMixin, HorillaSingleFormView):
 
     model = ReviewProcess
     form_class = ReviewProcessForm
+    template_name = "reviews/review_process_form.html"
     modal_height = False
     full_width_fields = ["title", "model", "review_fields"]
 
@@ -262,6 +279,22 @@ class ReviewProcessFormView(LoginRequiredMixin, HorillaSingleFormView):
     content_type_field = "model"
 
     save_and_new = False
+
+    _toggle_field_names = (
+        "notify_on_submission",
+        "notify_on_approval",
+        "notify_on_rejection",
+        "is_active",
+    )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context["form"]
+        context["review_process_toggle_field_names"] = list(self._toggle_field_names)
+        context["review_process_toggle_fields"] = [
+            form[name] for name in self._toggle_field_names
+        ]
+        return context
 
     @cached_property
     def form_url(self):
@@ -414,10 +447,6 @@ class ReviewProcessDetailView(LoginRequiredMixin, TemplateView):
 
 
 @method_decorator(htmx_required, name="dispatch")
-@method_decorator(
-    permission_required_or_denied(["reviews.change_reviewprocess"]),
-    name="dispatch",
-)
 class ReviewRuleFormView(LoginRequiredMixin, HorillaSingleFormView):
     """
     Modal form to configure the Review Rule using the generic single-form UI.

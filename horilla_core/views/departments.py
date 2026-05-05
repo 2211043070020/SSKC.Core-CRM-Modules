@@ -28,6 +28,10 @@ from horilla_generics.views import (
 )
 
 
+@method_decorator(
+    permission_required_or_denied("horilla_core.view_department"),
+    name="dispatch",
+)
 class DepartmentView(LoginRequiredMixin, HorillaView):
     """
     Templateviews for department page
@@ -108,7 +112,7 @@ class DepartmentListView(LoginRequiredMixin, HorillaListView):
     table_width = False
     # bulk_select_option = False
     bulk_update_option = False
-    table_height_as_class = "h-[500px]"
+    table_height_as_class = "h-[calc(_100vh_-_310px_)]"
 
     columns = ["department_name", "description"]
 

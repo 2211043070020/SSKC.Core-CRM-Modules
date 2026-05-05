@@ -146,6 +146,13 @@ class Activity(HorillaCoreModel):
         verbose_name=_("Call Type"),
     )
     notes = models.TextField(null=True, blank=True, verbose_name=_("Notes"))
+    google_event_id = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name=_("Google Calendar Event ID"),
+    )
     call_purpose = models.CharField(
         max_length=100, null=True, blank=True, verbose_name=_("Call Purpose")
     )
@@ -227,6 +234,18 @@ class Activity(HorillaCoreModel):
         if self.activity_type in ["event", "meeting"] and self.is_all_day:
             return "All Day Event"
         return self.end_datetime or self.due_datetime or self.created_at
+
+    def status_col(self):
+        """
+        Return an inline status select dropdown for the all-activity list view.
+        """
+        return render_template(
+            path="activity_status_col.html",
+            context={
+                "instance": self,
+                "status_choices": self.STATUS_CHOICES,
+            },
+        )
 
     def get_status_update_html(self):
         """

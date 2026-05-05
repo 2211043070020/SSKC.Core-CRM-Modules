@@ -12,6 +12,7 @@ from horilla.urls import reverse_lazy
 from horilla.utils.decorators import method_decorator, permission_required_or_denied
 from horilla.utils.translation import gettext_lazy as _
 from horilla_activity.views import HorillaActivitySectionView
+from horilla_cadences.views import CadenceRecordTabView
 from horilla_crm.opportunities.models import Opportunity
 from horilla_generics.mixins import RecentlyViewedMixin
 from horilla_generics.views import (
@@ -21,7 +22,6 @@ from horilla_generics.views import (
     HorillaHistorySectionView,
     HorillaNotesAttachementSectionView,
 )
-from horilla_utils.middlewares import _thread_local
 
 from .base import OpportunityListView
 
@@ -271,15 +271,14 @@ class OpportunityDetailView(RecentlyViewedMixin, LoginRequiredMixin, HorillaDeta
 class OpportunityDetailViewTabView(LoginRequiredMixin, HorillaDetailTabView):
     """Detail view tab view for opportunities."""
 
-    def __init__(self, **kwargs):
-        request = getattr(_thread_local, "request", None)
-        self.request = request
+    def _prepare_detail_tabs(self):
         self.object_id = self.request.GET.get("object_id")
-        super().__init__(**kwargs)
+        super()._prepare_detail_tabs()
 
     urls = {
         "details": "opportunities:opportunity_details_tab",
         "activity": "opportunities:opportunity_activity_detail_view",
+        "cadences": "opportunities:opportunity_cadences_tab",
         "related_lists": "opportunities:opportunity_related_lists",
         "notes_attachments": "opportunities:opportunity_notes_attachments",
         "history": "opportunities:opportunity_history_tab_view",
@@ -323,6 +322,19 @@ class OpportunityActivityTabView(LoginRequiredMixin, HorillaActivitySectionView)
     """
 
     model = Opportunity
+
+
+@method_decorator(
+    permission_required_or_denied(
+        ["opportunities.view_opportunity", "opportunities.view_own_opportunity"]
+    ),
+    name="dispatch",
+)
+class OpportunityCadenceTabView(CadenceRecordTabView):
+    """Cadence tab view for opportunity detail."""
+
+    app_label = "opportunities"
+    model_name = "Opportunity"
 
 
 @method_decorator(

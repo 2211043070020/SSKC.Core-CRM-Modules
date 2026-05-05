@@ -4,7 +4,6 @@ Generic views for Horilla, including base view, tab view, history section, and d
 
 # Standard library
 import logging
-from typing import Any
 
 # Django / third-party imports
 from django import forms
@@ -27,7 +26,6 @@ from horilla.utils.translation import gettext_lazy as _
 from horilla_core.models import ActiveTab
 from horilla_core.utils import get_field_permissions_for_model
 from horilla_generics.forms import HorillaHistoryForm, HorillaModelForm
-from horilla_utils.middlewares import _thread_local
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +74,30 @@ class HorillaView(TemplateView):
         self._validate_required_urls()
         return super().dispatch(request, *args, **kwargs)
 
+    def get_layout_url(self):
+        """Resolve which layout URL should be loaded based on request."""
+        layout = self.request.GET.get("layout")
+
+        mapping = {
+            "kanban": self.kanban_url,
+            "group_by": self.group_by_url,
+            "card": self.card_url,
+            "timeline": self.timeline_url,
+            "split_view": self.split_view_url,
+            "chart": self.chart_url,
+            "list": self.list_url,
+        }
+
+        # If valid layout and URL exists
+        if layout in mapping and mapping[layout]:
+            return mapping[layout]
+
+        # Fallback logic (same as your template)
+        if not self.list_url and self.kanban_url:
+            return self.kanban_url
+
+        return self.list_url
+
     def get_context_data(self, **kwargs):
         """Add nav/list/kanban/group_by/card/split_view URLs and filter_form trigger to template context."""
         context = super().get_context_data(**kwargs)
@@ -90,6 +112,7 @@ class HorillaView(TemplateView):
         context["timeline_url"] = getattr(self, "timeline_url", "") or ""
         context["split_view_url"] = getattr(self, "split_view_url", "") or ""
         context["chart_url"] = getattr(self, "chart_url", "") or ""
+        context["layout_url"] = self.get_layout_url()
         return context
 
 
@@ -106,15 +129,10 @@ class HorillaTabView(TemplateView):
     background_color = ""
     tab_class = ""
 
-    def __init__(self, **kwargs: Any) -> None:
-        super().__init__(**kwargs)
-        request = getattr(_thread_local, "request", None)
-        self.request = request
-
     def get_context_data(self, **kwargs):
         """Add active_target, tabs, view_id, and tab styling to context."""
         context = super().get_context_data(**kwargs)
-        if self.request.user:
+        if self.request and getattr(self.request, "user", None):
             active_tab = ActiveTab.objects.filter(
                 created_by=self.request.user, path=self.request.path
             ).first()
@@ -243,6 +261,22 @@ class HorillaDynamicCreateView(LoginRequiredMixin, FormView):
             messages.error(self.request, f"Model {app_label}.{model_name} not found")
             return None, None
 
+    def _modal_close_with_message_response(self):
+        """Return an HttpResponse that reloads messages and closes the dynamic modal."""
+        response = HttpResponse(
+            """<div></div>
+            <script>
+                setTimeout(function() {
+                    $('#reloadMessagesButton').click();
+                    closeDynamicModal();
+                }, 50);
+            </script>"""
+        )
+        response["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response["Pragma"] = "no-cache"
+        response["Expires"] = "0"
+        return response
+
     def dispatch(self, request, *args, **kwargs):
         """Resolve target model and fields; validate and check add permission; then dispatch."""
         # Initialize model + fields once
@@ -250,19 +284,7 @@ class HorillaDynamicCreateView(LoginRequiredMixin, FormView):
 
         if not self.target_model:
             messages.error(self.request, "Invalid model or fields")
-            response = HttpResponse(
-                """<div></div>
-                <script>
-                    setTimeout(function() {
-                        $('#reloadMessagesButton').click();
-                        closeDynamicModal();
-                    }, 50);
-                </script>"""
-            )
-            response["Cache-Control"] = "no-cache, no-store, must-revalidate"
-            response["Pragma"] = "no-cache"
-            response["Expires"] = "0"
-            return response
+            return self._modal_close_with_message_response()
 
         # Validate field names against the model
         if self.field_names:
@@ -273,19 +295,7 @@ class HorillaDynamicCreateView(LoginRequiredMixin, FormView):
                     self.request,
                     f"Some fields are not valid: {', '.join(invalid_fields)}.",
                 )
-                response = HttpResponse(
-                    """<div></div>
-                    <script>
-                        setTimeout(function() {
-                            $('#reloadMessagesButton').click();
-                            closeDynamicModal();
-                        }, 50);
-                    </script>"""
-                )
-                response["Cache-Control"] = "no-cache, no-store, must-revalidate"
-                response["Pragma"] = "no-cache"
-                response["Expires"] = "0"
-                return response
+                return self._modal_close_with_message_response()
 
         custom_perms = self.get_permission_from_mapping()
 
