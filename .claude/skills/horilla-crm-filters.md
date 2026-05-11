@@ -16,8 +16,8 @@ description: >
 ## Base Imports (CRM-specific)
 
 ```python
-from horilla_generics.filters import HorillaFilterSet
-from horilla_core.mixins import OwnerFiltersetMixin
+from horilla.contrib.generics.filters import HorillaFilterSet
+from horilla.contrib.core.mixins import OwnerFiltersetMixin
 ```
 
 **Never use** `from horilla.filters import FilterSet` — that's the HR import path.
@@ -25,7 +25,7 @@ from horilla_core.mixins import OwnerFiltersetMixin
 ## Standard Filter (no owner filtering)
 
 ```python
-from horilla_generics.filters import HorillaFilterSet
+from horilla.contrib.generics.filters import HorillaFilterSet
 from .models import MyModel
 
 
@@ -42,8 +42,8 @@ class MyModelFilter(HorillaFilterSet):
 Use `OwnerFiltersetMixin` when the model has `OWNER_FIELDS`:
 
 ```python
-from horilla_core.mixins import OwnerFiltersetMixin
-from horilla_generics.filters import HorillaFilterSet
+from horilla.contrib.core.mixins import OwnerFiltersetMixin
+from horilla.contrib.generics.filters import HorillaFilterSet
 from .models import Lead
 
 
@@ -63,7 +63,7 @@ class LeadFilter(OwnerFiltersetMixin, HorillaFilterSet):
 
 ```python
 import django_filters
-from horilla_generics.filters import HorillaFilterSet
+from horilla.contrib.generics.filters import HorillaFilterSet
 
 
 class OpportunityFilter(HorillaFilterSet):
@@ -84,7 +84,7 @@ class OpportunityFilter(HorillaFilterSet):
 ## Connecting to HorillaListView
 
 ```python
-from horilla_generics.views import HorillaListView
+from horilla.contrib.generics.views import HorillaListView
 from .filters import MyModelFilter
 from .models import MyModel
 

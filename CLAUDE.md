@@ -69,11 +69,11 @@ Projects: HR (Horilla HR), CRM (Horilla CRM), MCP (infrastructure)
 - /mcp-golden-set — Add a regression test case to eval/golden_set.json
 
 ## Critical Rules
-1. ALWAYS extend `HorillaCoreModel` (`from horilla_core.models import HorillaCoreModel`) — provides
+1. ALWAYS extend `HorillaCoreModel` (`from horilla.contrib.core.models import HorillaCoreModel`) — provides
    is_active, additional_info (JSONField), company (FK), created_at, created_by, updated_at, updated_by.
    **EXCEPTION: Company extends models.Model directly** (it IS the root entity, has its own created_at/by).
 2. ALWAYS use `CompanyFilteredManager` as default manager
-   (`from horilla_core.models import CompanyFilteredManager`).
+   (`from horilla.contrib.core.models import CompanyFilteredManager`).
    CRM also provides `all_objects = Manager()` for explicit unfiltered access.
    Use `EncryptedCharField` (not plain CharField) for storing passwords/secrets.
 3. ALWAYS use `from horilla.db import models` (NOT `from django.db import models`)
@@ -87,8 +87,8 @@ Projects: HR (Horilla HR), CRM (Horilla CRM), MCP (infrastructure)
 ## Architecture Quick Reference
 
 ### Models
-- Base class: `horilla_core.models.HorillaCoreModel`
-- Multi-tenancy: `horilla_core.models.CompanyFilteredManager` (default manager, auto-filters)
+- Base class: `horilla.contrib.core.models.HorillaCoreModel`
+- Multi-tenancy: `horilla.contrib.core.models.CompanyFilteredManager` (default manager, auto-filters)
 - Unfiltered access: `all_objects = Manager()` (secondary manager for explicit cross-company queries)
 - Import models via: `from horilla.db import models`
 - Row-level access: Set `OWNER_FIELDS = ["field_name"]` on model for owner-based filtering
@@ -105,7 +105,7 @@ Projects: HR (Horilla HR), CRM (Horilla CRM), MCP (infrastructure)
 ### Views (CBV-first architecture)
 ```python
 from django.contrib.auth.mixins import LoginRequiredMixin
-from horilla_generics.views import (
+from horilla.contrib.generics.views import (
     HorillaView,           # Base page view
     HorillaListView,       # List with filter, search, sort, export
     HorillaDetailView,     # Detail page
@@ -213,7 +213,7 @@ register_model_for_feature(
 ## New CRM App Checklist (MUST have all these files)
 Every new CRM app MUST include:
 - `models.py` — extending `HorillaCoreModel`, with `OWNER_FIELDS` if there's an assigned user FK, `CURRENCY_FIELDS` if there's a `MoneyField`
-- `views.py` — CBVs from `horilla_generics` with `LoginRequiredMixin`
+- `views.py` — CBVs from `horilla.contrib.generics.views` with `LoginRequiredMixin`
 - `forms.py` — `HorillaModelForm` or `HorillaMultiStepForm` (NOT bare `ModelForm`)
 - `urls.py` — with `app_name` for namespacing
 - `apps.py` — `AppLauncher` (NOT plain `AppConfig`) with `auto_import_modules`
@@ -241,19 +241,30 @@ Every new CRM app MUST include:
 | Permissions | 2-layer (model + row) | 4-layer (model + field + row + role) |
 
 ## Core CRM Apps
-- `horilla_core` — Base models, managers, utilities
-- `horilla_generics` — CBV framework, filter panel, card/kanban/timeline views
+
+**v1.10+ namespace.** Platform apps live under `horilla.contrib.*` (Python module path) with short `app_label`s (`core`, `generics`, etc.). Permission strings, FK content-type strings, and ORM `apps.get_model()` use the **short label**; Python `import` uses the full **module path**. See `docs/upgrade-1.10-contrib-layer.md`.
+
+Platform apps (Python path → app_label):
+- `horilla.contrib.core` (label: `core`) — Base models, managers, utilities
+- `horilla.contrib.generics` (label: `generics`) — CBV framework, filter panel, card/kanban/timeline views
+- `horilla.contrib.dashboard` (label: `dashboard`) — Dashboard framework with KPIs and charts
+- `horilla.contrib.reports` (label: `reports`) — Report builder
+- `horilla.contrib.mail` (label: `mail`) — Email integration
+- `horilla.contrib.automations` (label: `automations`) — Workflow automations with scheduled tasks
+- `horilla.contrib.activity` (label: `activity`) — Activity tracking
+- `horilla.contrib.calendar` (label: `calendar`) — Calendar integration
+- `horilla.contrib.theme` (label: `theme`) — Theme management with dynamic Tailwind config
+- `horilla.contrib.notifications` (label: `notifications`) — Real-time notifications via Channels
+- `horilla.contrib.duplicates` (label: `duplicates`) — Duplicate detection
+- `horilla.contrib.keys` (label: `keys`) — API key management
+- `horilla.contrib.utils` (label: `utils`) — Shared utilities + middlewares
+- `horilla.contrib.process.approvals` / `horilla.contrib.process.reviews` — Process engine
+- `horilla.contrib.cadences` — Sequenced outreach
+
+Business/vertical apps (at project root, NOT in contrib):
 - `horilla_crm.leads` — Lead management, scoring, pipeline
 - `horilla_crm.opportunities` — Opportunity tracking, stages
 - `horilla_crm.contacts` — Contact management
 - `horilla_crm.accounts` — Account/company management
 - `horilla_crm.campaigns` — Campaign management
 - `horilla_crm.forecast` — Forecasting with ECharts
-- `horilla_dashboard` — Dashboard framework with KPIs and charts
-- `horilla_reports` — Report builder
-- `horilla_mail` — Email integration
-- `horilla_automations` — Workflow automations with scheduled tasks
-- `horilla_activity` — Activity tracking
-- `horilla_calendar` — Calendar integration
-- `horilla_theme` — Theme management with dynamic Tailwind config
-- `horilla_notifications` — Real-time notifications via Channels

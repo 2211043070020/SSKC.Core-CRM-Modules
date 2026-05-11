@@ -19,7 +19,7 @@ description: >
 ## The Manager
 
 ```python
-from horilla_core.models import CompanyFilteredManager
+from horilla.contrib.core.models import CompanyFilteredManager
 
 class MyModel(HorillaCoreModel):
     objects = CompanyFilteredManager()   # Default — auto-filters

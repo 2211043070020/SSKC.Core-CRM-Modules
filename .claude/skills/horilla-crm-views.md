@@ -19,7 +19,7 @@ description: >
 
 ```python
 from django.contrib.auth.mixins import LoginRequiredMixin
-from horilla_generics.views import (
+from horilla.contrib.generics.views import (
     HorillaView,           # Base page view
     HorillaListView,       # List + filter + search + export
     HorillaDetailView,     # Detail page

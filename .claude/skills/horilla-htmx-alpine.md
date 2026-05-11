@@ -114,4 +114,4 @@ CRM supports dark mode via `.dark` class on `<html>`:
 </div>
 ```
 
-Theme managed by `horilla_theme` app with dynamic Tailwind config injection.
+Theme managed by `horilla.contrib.theme` app with dynamic Tailwind config injection.

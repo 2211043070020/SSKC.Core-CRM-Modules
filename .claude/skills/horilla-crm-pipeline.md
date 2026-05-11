@@ -28,7 +28,7 @@ class LeadStatus(HorillaCoreModel):
     probability = models.IntegerField(default=0)   # 0-100 % close probability
     is_final = models.BooleanField(default=False)  # Terminal stage (won/lost)
     color = ColorField(default="#000000")
-    company = models.ForeignKey("horilla_core.Company", ...)
+    company = models.ForeignKey("core.Company", ...)
 
     objects = CompanyFilteredManager()
     all_objects = Manager()
@@ -68,7 +68,7 @@ Scoring signals (all in `horilla_crm/leads/signals.py`):
 
 ```python
 # horilla_crm/leads/signals.py uses:
-from horilla_core.signals import lead_stage_created, opp_stage_created
+from horilla.contrib.core.signals import lead_stage_created, opp_stage_created
 
 # lead_stage_created fires when LeadStatus is first created per company
 # opp_stage_created fires when OpportunityStage is first created per company
@@ -120,7 +120,7 @@ class MyModel(HorillaCoreModel):
     deal_value = MoneyField(max_digits=14, decimal_places=2, default_currency="USD")
 ```
 
-The signal handler in `horilla_core/signals.py` auto-converts the value when the company
+The signal handler in `horilla/contrib/core/signals.py` auto-converts the value when the company
 currency changes — no extra code needed beyond `CURRENCY_FIELDS`.
 
 ## Lead → Opportunity Conversion

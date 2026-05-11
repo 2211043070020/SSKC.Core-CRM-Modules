@@ -17,7 +17,7 @@ description: >
 ## CRMTestCase (Always Use This — Not TestCase)
 
 ```python
-from horilla_core.tests.base import CRMTestCase
+from horilla.contrib.core.tests.base import CRMTestCase
 ```
 
 `CRMTestCase` provides:
@@ -35,7 +35,7 @@ reads `_thread_local.request.active_company` which must be set up by `CRMTestCas
 ```python
 # horilla_crm/{module}/tests/factories.py
 import factory
-from horilla_core.tests.factories import CompanyFactory, UserFactory
+from horilla.contrib.core.tests.factories import CompanyFactory, UserFactory
 from ..models import MyModel
 
 
@@ -52,7 +52,7 @@ class MyModelFactory(factory.django.DjangoModelFactory):
 
 ```python
 from django.test import SimpleTestCase
-from horilla_core.tests.base import CRMTestCase
+from horilla.contrib.core.tests.base import CRMTestCase
 from horilla_crm.leads.tests.factories import LeadFactory, LeadStatusFactory
 
 
@@ -76,7 +76,7 @@ class MyModelCreateTests(CRMTestCase):
 class MultiTenantIsolationTest(CRMTestCase):
     def test_company_a_cannot_see_company_b_records(self):
         """CompanyFilteredManager filters by active_company."""
-        from horilla_utils.middlewares import _thread_local
+        from horilla.contrib.utils.middlewares import _thread_local
 
         # Create record under company B
         obj_b = MyModelFactory(company=self.company_b)

@@ -49,7 +49,7 @@ from horilla.db import models  # NOT from django.db
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 
-from horilla_core.models import HorillaCoreModel, CompanyFilteredManager
+from horilla.contrib.core.models import HorillaCoreModel, CompanyFilteredManager
 
 
 class MyModel(HorillaCoreModel):
@@ -94,7 +94,7 @@ class MyModel(HorillaCoreModel):
 ```python
 from horilla.db import models
 from django.utils.translation import gettext_lazy as _
-from horilla_generics.forms import HorillaModelForm
+from horilla.contrib.generics.forms import HorillaModelForm
 from horilla_crm.module_name.models import MyModel
 
 
@@ -131,7 +131,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from horilla.utils.decorators import htmx_required
 
-from horilla_generics.views import (
+from horilla.contrib.generics.views import (
     HorillaView,
     HorillaNavView,
     HorillaListView,

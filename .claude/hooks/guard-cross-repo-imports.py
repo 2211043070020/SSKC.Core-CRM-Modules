@@ -9,15 +9,33 @@ Warns when HR patterns like HorillaModel, HorillaCompanyManager, or
 import json
 import sys
 
-# HR patterns that are WRONG in the CRM codebase
+# Patterns that are WRONG in the CRM codebase (HR-flavored OR pre-1.10 paths).
+# v1.10+ moved platform apps under `horilla.contrib.*` with short labels;
+# imports using the old root-level paths still parse but reference modules
+# that no longer exist.
 HR_PATTERNS = [
-    ("from horilla.models import HorillaModel", "Use HorillaCoreModel from horilla_core.models instead"),
-    ("from horilla.models.base import HorillaModel", "Use HorillaCoreModel from horilla_core.models instead"),
-    ("HorillaCompanyManager", "Use CompanyFilteredManager from horilla_core.models instead"),
+    ("from horilla.models import HorillaModel", "Use HorillaCoreModel from horilla.contrib.core.models instead"),
+    ("from horilla.models.base import HorillaModel", "Use HorillaCoreModel from horilla.contrib.core.models instead"),
+    ("HorillaCompanyManager", "Use CompanyFilteredManager from horilla.contrib.core.models instead"),
     ("from django.db import models", "CRM uses `from horilla.db import models` (not django.db)"),
     ("objects.entire()", "CRM uses `all_objects` manager for unfiltered access, not objects.entire()"),
-    ("from horilla_views.generic.cbv.views import", "CRM uses horilla_generics.views, not horilla_views.generic.cbv"),
-    ("from base.horilla_company_manager import", "CRM uses CompanyFilteredManager from horilla_core.models"),
+    ("from horilla_views.generic.cbv.views import", "CRM uses horilla.contrib.generics.views, not horilla_views.generic.cbv"),
+    ("from base.horilla_company_manager import", "CRM uses CompanyFilteredManager from horilla.contrib.core.models"),
+    # v1.10 contrib refactor — old root-level paths no longer exist
+    ("from horilla_core", "Pre-1.10 path. Use `from horilla.contrib.core` (see docs/upgrade-1.10-contrib-layer.md)"),
+    ("from horilla_generics", "Pre-1.10 path. Use `from horilla.contrib.generics`"),
+    ("from horilla_activity", "Pre-1.10 path. Use `from horilla.contrib.activity`"),
+    ("from horilla_automations", "Pre-1.10 path. Use `from horilla.contrib.automations`"),
+    ("from horilla_calendar", "Pre-1.10 path. Use `from horilla.contrib.calendar`"),
+    ("from horilla_dashboard", "Pre-1.10 path. Use `from horilla.contrib.dashboard`"),
+    ("from horilla_duplicates", "Pre-1.10 path. Use `from horilla.contrib.duplicates`"),
+    ("from horilla_keys", "Pre-1.10 path. Use `from horilla.contrib.keys`"),
+    ("from horilla_mail", "Pre-1.10 path. Use `from horilla.contrib.mail`"),
+    ("from horilla_notifications", "Pre-1.10 path. Use `from horilla.contrib.notifications`"),
+    ("from horilla_reports", "Pre-1.10 path. Use `from horilla.contrib.reports`"),
+    ("from horilla_theme", "Pre-1.10 path. Use `from horilla.contrib.theme`"),
+    ("from horilla_utils", "Pre-1.10 path. Use `from horilla.contrib.utils`"),
+    ("from horilla_cadences", "Pre-1.10 path. Use `from horilla.contrib.cadences`"),
 ]
 
 

@@ -11,7 +11,7 @@ description: >
 
 ## Base Class: HorillaCoreModel
 
-Every CRM model MUST inherit from `horilla_core.models.HorillaCoreModel`. It provides:
+Every CRM model MUST inherit from `horilla.contrib.core.models.HorillaCoreModel`. It provides:
 
 | Field | Type | Purpose |
 |-------|------|---------|
@@ -36,7 +36,7 @@ from horilla.db import models  # NOT from django.db import models
 ## Company Manager + Unfiltered Access
 
 ```python
-from horilla_core.models import HorillaCoreModel, CompanyFilteredManager
+from horilla.contrib.core.models import HorillaCoreModel, CompanyFilteredManager
 
 class MyModel(HorillaCoreModel):
     objects = CompanyFilteredManager()   # Default — auto-filters by company

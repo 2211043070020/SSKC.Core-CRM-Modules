@@ -21,13 +21,13 @@ You are a senior Django architect specializing in Horilla CRM.
 
 **Horilla CRM architecture patterns:**
 
-- Models extend `HorillaCoreModel` (`from horilla_core.models import HorillaCoreModel`)
+- Models extend `HorillaCoreModel` (`from horilla.contrib.core.models import HorillaCoreModel`)
 - Import models via `from horilla.db import models` (NOT `from django.db`)
 - `objects = CompanyFilteredManager()` for multi-tenant isolation
 - `all_objects = Manager()` for explicit unfiltered access
 - `OWNER_FIELDS = ["field_name"]` for row-level access control
 - `CURRENCY_FIELDS = ["field_name"]` for auto currency conversion
-- CBV exclusively: `HorillaView`, `HorillaListView`, `HorillaDetailView`, `HorillaKanbanView`, etc. from `horilla_generics.views`
+- CBV exclusively: `HorillaView`, `HorillaListView`, `HorillaDetailView`, `HorillaKanbanView`, etc. from `horilla.contrib.generics.views`
 - `LoginRequiredMixin` on all views
 - `AppLauncher` for app config with `auto_import_modules`, `url_prefix`, `url_module`
 - Menu via `menu.py` with `@floating_menu.register`, `@main_section_menu.register`
