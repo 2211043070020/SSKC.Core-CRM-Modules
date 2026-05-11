@@ -1,0 +1,73 @@
+{% extends "onboarding_wizard/base_wizard.html" %}
+{% load i18n %}
+
+{% block wizard_content %}
+<div class="wizard__progress">
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+    <div class="wizard__step-line wizard__step-line--done"></div>
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+    <div class="wizard__step-line wizard__step-line--done"></div>
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+    <div class="wizard__step-line wizard__step-line--done"></div>
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+</div>
+
+<div class="wizard__body">
+    <div class="wizard__complete">
+        <div class="wizard__complete-icon">🎉</div>
+        <h1 class="wizard__complete-title">{% trans "Your CRM is ready!" %}</h1>
+        <p class="wizard__complete-subtitle">{% trans "Your organization is set up. Here's what was configured:" %}</p>
+    </div>
+
+    <div class="wizard__summary">
+        <div class="wizard__summary-item">
+            <span class="wizard__summary-icon wizard__summary-icon--ok">✓</span>
+            <span><strong>{% trans "Company:" %}</strong> {{ summary.company_name }}</span>
+        </div>
+        <div class="wizard__summary-item">
+            {% if summary.lead_stages_count > 0 %}
+            <span class="wizard__summary-icon wizard__summary-icon--ok">✓</span>
+            <span><strong>{{ summary.lead_stages_count }}</strong> {% trans "lead stage(s) configured" %}</span>
+            {% else %}
+            <span class="wizard__summary-icon wizard__summary-icon--warn">—</span>
+            <span>{% trans "No lead stages" %} <span style="opacity:0.5;">({% trans "add from Settings" %})</span></span>
+            {% endif %}
+        </div>
+        <div class="wizard__summary-item">
+            {% if summary.opportunity_stages_count > 0 %}
+            <span class="wizard__summary-icon wizard__summary-icon--ok">✓</span>
+            <span><strong>{{ summary.opportunity_stages_count }}</strong> {% trans "opportunity stage(s) configured" %}</span>
+            {% else %}
+            <span class="wizard__summary-icon wizard__summary-icon--warn">—</span>
+            <span>{% trans "No opportunity stages" %} <span style="opacity:0.5;">({% trans "add from Settings" %})</span></span>
+            {% endif %}
+        </div>
+        <div class="wizard__summary-item">
+            {% if summary.mail_configured %}
+            <span class="wizard__summary-icon wizard__summary-icon--ok">✓</span>
+            <span>{% trans "Mail server configured" %}</span>
+            {% else %}
+            <span class="wizard__summary-icon wizard__summary-icon--warn">⚠</span>
+            <span>{% trans "Mail server not configured" %} <span style="color:#f59e0b;">({% trans "set up from Settings for notifications" %})</span></span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="wizard__next-steps">
+        <h4>{% trans "Recommended next steps" %}</h4>
+        <div class="wizard__next-step">👤 {% trans "Create your first Account or Contact" %}</div>
+        <div class="wizard__next-step">📋 {% trans "Add your first Lead and move it through the pipeline" %}</div>
+        <div class="wizard__next-step">💰 {% trans "Create an Opportunity and track it to close" %}</div>
+        <div class="wizard__next-step">📈 {% trans "Check the Dashboard for pipeline analytics" %}</div>
+        {% if not summary.mail_configured %}
+        <div class="wizard__next-step">📧 {% trans "Configure mail server from Settings → Mail Server" %}</div>
+        {% endif %}
+    </div>
+
+    <div style="text-align:center;">
+        <a href="{% url 'horilla_core:home_view' %}" class="wizard__btn wizard__btn--primary" style="display:inline-block;text-decoration:none;padding:14px 40px;font-size:15px;">
+            {% trans "Go to Dashboard" %} →
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "onboarding_wizard/base_wizard.html" %}
+{% load i18n %}
+
+{% block wizard_content %}
+<div class="wizard__progress">
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+    <div class="wizard__step-line wizard__step-line--done"></div>
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+    <div class="wizard__step-line wizard__step-line--done"></div>
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+    <div class="wizard__step-line wizard__step-line--done"></div>
+    <div class="wizard__step-dot wizard__step-dot--active">4</div>
+</div>
+
+<div class="wizard__body">
+    <div class="wizard__icon">📧</div>
+    <h1 class="wizard__title">{% trans "Email Configuration" %}</h1>
+    <p class="wizard__subtitle">{% trans "Set up your outgoing mail server so Horilla CRM can send lead notifications, follow-up reminders, and campaign emails." %}</p>
+
+    <div class="wizard__warning">
+        <span class="wizard__warning-icon">⚠️</span>
+        <div>
+            <strong>{% trans "Recommended" %}</strong><br>
+            {% trans "Without a mail server, CRM cannot send automated emails for lead assignments, opportunity updates, or campaign execution." %}
+        </div>
+    </div>
+
+    {% if errors %}
+    <div class="wizard__errors">
+        <ul>
+        {% for error in errors %}
+            <li>{{ error }}</li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="wizard__row">
+            <div class="wizard__form-group">
+                <label class="wizard__label wizard__label--required">{% trans "SMTP Host" %}</label>
+                <input type="text" name="host" class="wizard__input" value="{{ form_data.host|default:'' }}" placeholder="{% trans 'e.g. smtp.gmail.com' %}">
+            </div>
+            <div class="wizard__form-group">
+                <label class="wizard__label wizard__label--required">{% trans "Port" %}</label>
+                <input type="number" name="port" class="wizard__input" value="{{ form_data.port|default:'587' }}" placeholder="587">
+            </div>
+        </div>
+
+        <div class="wizard__row">
+            <div class="wizard__form-group">
+                <label class="wizard__label wizard__label--required">{% trans "Username" %}</label>
+                <input type="text" name="username" class="wizard__input" value="{{ form_data.username|default:'' }}" placeholder="{% trans 'e.g. noreply@company.com' %}">
+            </div>
+            <div class="wizard__form-group">
+                <label class="wizard__label wizard__label--required">{% trans "Password" %}</label>
+                <input type="password" name="password" class="wizard__input" value="{{ form_data.password|default:'' }}" placeholder="{% trans 'App password or SMTP password' %}">
+            </div>
+        </div>
+
+        <div class="wizard__row">
+            <div class="wizard__form-group">
+                <label class="wizard__label wizard__label--required">{% trans "From Email" %}</label>
+                <input type="email" name="from_email" class="wizard__input" value="{{ form_data.from_email|default:'' }}" placeholder="{% trans 'e.g. crm@company.com' %}">
+            </div>
+            <div class="wizard__form-group">
+                <label class="wizard__label">{% trans "Display Name" %}</label>
+                <input type="text" name="display_name" class="wizard__input" value="{{ form_data.display_name|default:'' }}" placeholder="{% trans 'e.g. Horilla CRM' %}">
+            </div>
+        </div>
+
+        <div class="wizard__checkbox-row">
+            <input type="checkbox" name="use_tls" id="use_tls" {% if form_data.use_tls != False %}checked{% endif %}>
+            <label for="use_tls">{% trans "Use TLS" %}</label>
+        </div>
+
+        <div class="wizard__checkbox-row">
+            <input type="checkbox" name="use_ssl" id="use_ssl" {% if form_data.use_ssl %}checked{% endif %}>
+            <label for="use_ssl">{% trans "Use SSL" %}</label>
+        </div>
+
+        <div class="wizard__actions">
+            <a href="{% url 'horilla_core:crm-onboarding-opportunity-pipeline' %}" class="wizard__btn wizard__btn--ghost">← {% trans "Back" %}</a>
+            <div style="display:flex;gap:8px;">
+                <button type="submit" name="action" value="skip" class="wizard__btn wizard__btn--skip">{% trans "Skip for now" %}</button>
+                <button type="submit" class="wizard__btn wizard__btn--primary">{% trans "Save & Finish" %} →</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

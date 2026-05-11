@@ -1,0 +1,74 @@
+{% extends "onboarding_wizard/base_wizard.html" %}
+{% load i18n %}
+
+{% block wizard_content %}
+<div class="wizard__progress">
+    <div class="wizard__step-dot wizard__step-dot--done">✓</div>
+    <div class="wizard__step-line wizard__step-line--done"></div>
+    <div class="wizard__step-dot wizard__step-dot--active">2</div>
+    <div class="wizard__step-line"></div>
+    <div class="wizard__step-dot">3</div>
+    <div class="wizard__step-line"></div>
+    <div class="wizard__step-dot">4</div>
+</div>
+
+<div class="wizard__body">
+    <div class="wizard__icon">📊</div>
+    <h1 class="wizard__title">{% trans "Lead Pipeline" %}</h1>
+    <p class="wizard__subtitle">{% trans "Define stages for tracking your leads — from first contact to conversion. You can always add or rearrange stages later from Settings." %}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add" id="form-action">
+
+        <div class="wizard__add-row">
+            <div class="wizard__form-group">
+                <label class="wizard__label">{% trans "Stage Name" %}</label>
+                <input type="text" name="name" class="wizard__input" placeholder="{% trans 'e.g. New Lead, Qualified, Negotiation' %}" autofocus>
+            </div>
+            <div class="wizard__form-group" style="max-width:100px;">
+                <label class="wizard__label">{% trans "Prob. %" %}</label>
+                <input type="number" name="probability" class="wizard__input" value="50" min="0" max="100">
+            </div>
+            <button type="submit" class="wizard__btn-add" onclick="document.getElementById('form-action').value='add';">{% trans "Add" %}</button>
+        </div>
+    </form>
+
+    <div class="wizard__item-list">
+        {% if stages %}
+            {% for s in stages %}
+            <div class="wizard__item">
+                <div>
+                    <span>{{ s.name }}</span>
+                    <span class="wizard__item-detail"> — {{ s.probability }}% {% if s.is_final %}({% trans "final" %}){% endif %}</span>
+                </div>
+                <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="stage_id" value="{{ s.id }}">
+                    <button type="submit" class="wizard__item-remove" title="{% trans 'Remove' %}">✕</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="wizard__empty">{% trans "No lead stages yet. Add your own or skip to use defaults: New Lead → Contacted → Qualified → Converted." %}</div>
+        {% endif %}
+    </div>
+
+    <div class="wizard__actions">
+        <a href="{% url 'horilla_core:crm-onboarding-company' %}" class="wizard__btn wizard__btn--ghost">← {% trans "Back" %}</a>
+        <div style="display:flex;gap:8px;">
+            <form method="POST" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="skip">
+                <button type="submit" class="wizard__btn wizard__btn--skip">{% trans "Skip" %}</button>
+            </form>
+            <form method="POST" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="next">
+                <button type="submit" class="wizard__btn wizard__btn--primary">{% trans "Continue" %} →</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

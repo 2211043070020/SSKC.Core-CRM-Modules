@@ -1,0 +1,101 @@
+{% extends "onboarding_wizard/base_wizard.html" %}
+{% load i18n %}
+
+{% block wizard_content %}
+<div class="wizard__progress">
+    <div class="wizard__step-dot wizard__step-dot--active">1</div>
+    <div class="wizard__step-line"></div>
+    <div class="wizard__step-dot">2</div>
+    <div class="wizard__step-line"></div>
+    <div class="wizard__step-dot">3</div>
+    <div class="wizard__step-line"></div>
+    <div class="wizard__step-dot">4</div>
+</div>
+
+<div class="wizard__body">
+    <div class="wizard__icon">🏢</div>
+    <h1 class="wizard__title">{% trans "Welcome to Horilla CRM!" %}</h1>
+    <p class="wizard__subtitle">{% trans "Let's set up your organization. This information powers your CRM — it appears on quotes, invoices, and customer communications." %}</p>
+
+    {% if form.errors %}
+    <div class="wizard__errors">
+        <ul>
+        {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="wizard__form-group">
+            <label class="wizard__label wizard__label--required">{% trans "Company Name" %}</label>
+            <input type="text" name="name" class="wizard__input" value="{{ form.name.value|default:'' }}" placeholder="{% trans 'e.g. Acme Corporation' %}" required autofocus>
+        </div>
+
+        <div class="wizard__form-group">
+            <label class="wizard__label wizard__label--required">{% trans "Company Email" %}</label>
+            <input type="email" name="email" class="wizard__input" value="{{ form.email.value|default:'' }}" placeholder="{% trans 'e.g. info@acmecorp.com' %}" required>
+        </div>
+
+        <div class="wizard__form-group">
+            <label class="wizard__label">
+                {% trans "Company Logo" %}
+                <span class="wizard__label-hint">({% trans "optional — you can add this later" %})</span>
+            </label>
+            <input type="file" name="icon" class="wizard__input wizard__input--file" accept=".jpg,.jpeg,.png,.webp,.svg">
+        </div>
+
+        <div class="wizard__row">
+            <div class="wizard__form-group">
+                <label class="wizard__label wizard__label--required">{% trans "Country" %}</label>
+                <select name="country" class="wizard__select" required>
+                    <option value="">{% trans "Select country" %}…</option>
+                    {% for code, name in form.country.field.choices %}
+                    {% if code %}
+                    <option value="{{ code }}" {% if form.country.value == code|stringformat:"s" %}selected{% endif %}>{{ name }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="wizard__form-group">
+                <label class="wizard__label wizard__label--required">{% trans "Currency" %}</label>
+                <select name="currency" class="wizard__select" required>
+                    {% for code, label in form.currency.field.choices %}
+                    <option value="{{ code }}" {% if form.currency.value == code or code == "USD" and not form.currency.value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="wizard__row">
+            <div class="wizard__form-group">
+                <label class="wizard__label">{% trans "Time Zone" %}</label>
+                <select name="time_zone" class="wizard__select">
+                    {% for tz in timezone_choices %}
+                    <option value="{{ tz }}" {% if tz == "UTC" %}selected{% endif %}>{{ tz }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="wizard__form-group">
+                <label class="wizard__label">{% trans "Contact Number" %}</label>
+                <input type="text" name="contact_number" class="wizard__input" value="{{ form.contact_number.value|default:'' }}" placeholder="{% trans '+1 555 000 0000' %}">
+            </div>
+        </div>
+
+        <div class="wizard__form-group">
+            <label class="wizard__label">{% trans "Website" %}</label>
+            <input type="url" name="website" class="wizard__input" value="{{ form.website.value|default:'' }}" placeholder="{% trans 'https://acmecorp.com' %}">
+        </div>
+
+        <div class="wizard__actions">
+            <div></div>
+            <button type="submit" class="wizard__btn wizard__btn--primary">{% trans "Continue" %} →</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,522 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% trans "Setup" %} — Horilla</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'images/ui/horilla-favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Horilla design tokens — match login.html / oh-btn styling */
+        :root {
+            --primary:       #E54F38;
+            --primary-dark:  #ce4732;
+            --primary-soft:  #FEF6F5;
+            --primary-tint:  #fef0ed;
+            --text:          #1f2937;
+            --text-muted:    #6b7280;
+            --border:        #e5e7eb;
+            --border-focus:  #E54F38;
+            --bg:            #f6f6f6;
+            --bg-card:       #ffffff;
+            --success:       #16a34a;
+            --warn:          #f59e0b;
+            --danger:        #dc2626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { height: 100%; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .wizard {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 720px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        /* Brand header */
+        .wizard__header {
+            text-align: center;
+            padding: 28px 40px 14px;
+            background: var(--primary-soft);
+            border-bottom: 1px solid var(--primary-tint);
+        }
+        .wizard__brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+        .wizard__brand-logo {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        /* Progress */
+        .wizard__progress {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 40px 8px;
+            gap: 0;
+            background: var(--primary-soft);
+            border-bottom: 1px solid var(--primary-tint);
+        }
+        .wizard__step-dot {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            color: var(--text-muted);
+            background: #fff;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .wizard__step-dot--active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 0 4px var(--primary-tint);
+        }
+        .wizard__step-dot--done {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .wizard__step-line {
+            width: 56px; height: 2px;
+            background: var(--border);
+            flex-shrink: 0;
+        }
+        .wizard__step-line--done { background: var(--primary); }
+
+        /* Body */
+        .wizard__body {
+            padding: 28px 40px 36px;
+        }
+        .wizard__icon {
+            font-size: 36px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        .wizard__title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+        .wizard__subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.55;
+        }
+
+        /* Form elements */
+        .wizard__form-group {
+            margin-bottom: 16px;
+            flex: 1;
+        }
+        .wizard__label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .wizard__label--required::after {
+            content: ' *';
+            color: var(--danger);
+            font-weight: 700;
+        }
+        .wizard__label-hint {
+            font-weight: 400;
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-left: 4px;
+            text-transform: none;
+        }
+        .wizard__input,
+        .wizard__select,
+        .wizard__textarea {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .wizard__input::placeholder,
+        .wizard__textarea::placeholder {
+            color: #9ca3af;
+        }
+        .wizard__input:focus,
+        .wizard__select:focus,
+        .wizard__textarea:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--primary-tint);
+        }
+        .wizard__select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 36px;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 12px 12px;
+            cursor: pointer;
+        }
+        .wizard__input--file {
+            padding: 8px 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .wizard__input--file::file-selector-button {
+            margin-right: 10px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .wizard__input--file::file-selector-button:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+        .wizard__textarea {
+            min-height: 72px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .wizard__row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 0;
+        }
+        .wizard__checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: var(--text);
+        }
+        .wizard__checkbox-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .wizard__checkbox-row label {
+            cursor: pointer;
+        }
+
+        /* Add-department / add-position row with inline button */
+        .wizard__add-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+        .wizard__add-row .wizard__form-group {
+            margin-bottom: 0;
+        }
+        .wizard__btn-add {
+            padding: 10px 18px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            height: 40px;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .wizard__btn-add:hover { background: var(--primary-dark); }
+
+        /* Item list (added departments / positions) */
+        .wizard__item-list {
+            margin: 16px 0 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        .wizard__item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-tint);
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--text);
+        }
+        .wizard__item-detail {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .wizard__item-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+        .wizard__item-remove:hover {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+        .wizard__empty {
+            padding: 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            background: #fafafa;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+        }
+
+        /* Warning / info banner */
+        .wizard__warning,
+        .wizard__info {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 12px 14px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #78350f;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .wizard__warning-icon,
+        .wizard__info-icon {
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        /* Errors */
+        .wizard__errors {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+        .wizard__errors ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .wizard__errors li {
+            color: var(--danger);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Buttons */
+        .wizard__actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+        .wizard__btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .wizard__btn--primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .wizard__btn--primary:hover { background: var(--primary-dark); }
+        .wizard__btn--ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border-color: transparent;
+        }
+        .wizard__btn--ghost:hover { color: var(--text); background: #f3f4f6; }
+        .wizard__btn--skip {
+            background: #fff;
+            color: var(--text-muted);
+            border-color: var(--border);
+        }
+        .wizard__btn--skip:hover {
+            color: var(--text);
+            border-color: #d1d5db;
+            background: #fafafa;
+        }
+
+        /* Complete screen */
+        .wizard__complete {
+            text-align: center;
+            padding-bottom: 8px;
+        }
+        .wizard__complete-icon {
+            font-size: 56px;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+        .wizard__complete-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            letter-spacing: -0.015em;
+        }
+        .wizard__complete-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+        .wizard__summary {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-tint);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .wizard__summary-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--text);
+        }
+        .wizard__summary-item + .wizard__summary-item {
+            border-top: 1px solid var(--primary-tint);
+        }
+        .wizard__summary-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .wizard__summary-icon--ok { background: var(--success); color: #fff; }
+        .wizard__summary-icon--warn { background: var(--warn); color: #fff; }
+
+        .wizard__next-steps {
+            margin-bottom: 28px;
+        }
+        .wizard__next-steps h4 {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+        .wizard__next-step {
+            padding: 10px 14px;
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .wizard__header { padding: 22px 22px 12px; }
+            .wizard__progress { padding: 16px 22px 6px; }
+            .wizard__body { padding: 22px 22px 28px; }
+            .wizard__row { flex-direction: column; gap: 0; }
+            .wizard__add-row { flex-direction: column; align-items: stretch; }
+            .wizard__btn-add { width: 100%; height: 40px; }
+            .wizard__actions { flex-direction: column-reverse; align-items: stretch; }
+            .wizard__actions > div { display: flex; gap: 8px; }
+            .wizard__btn { justify-content: center; }
+            .wizard__step-line { width: 36px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wizard">
+        <div class="wizard__header">
+            <div class="wizard__brand">
+                <span class="wizard__brand-logo">H</span>
+                <span>Horilla CRM · Setup Wizard</span>
+            </div>
+        </div>
+
+        {% block wizard_content %}{% endblock %}
+    </div>
+
+
+</body>
+</html>
